@@ -1,0 +1,68 @@
+-------------------------------------------------------------
+PHASE 0: SET UP REPO STRUCTURE + S3 BUCKET + IAM USER 
+-------------------------------------------------------------
+
+-> create S3 bucket 
+--> create folders raw-episodes, activations, videos, results
+
+-> create a scoped IAM user 
+--> Go to the AWS Console → search "IAM" → open the IAM service.
+--> Left sidebar → Users → Create user.
+--> User name: vla-grounding-probe-dev.
+--> Do NOT check "Provide user access to the AWS Management Console" — this user only needs programmatic (API) access, not console login.
+--> Click Next.
+--> On the permissions step, choose Attach policies directly, then click Create policy (opens a new tab) rather than picking an existing broad policy like AmazonS3FullAccess.
+--> In the policy creator, switch to the JSON tab and paste this (replace vla-grounding-probe with your actual bucket name if you had to change it):
+
+json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject",
+        "s3:DeleteObject",
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::vla-grounding-probe",
+        "arn:aws:s3:::vla-grounding-probe/*"
+      ]
+    }
+  ]
+}
+
+--> Click Next, name the policy vla-grounding-probe-s3-access, click Create policy.
+--> Go back to the first tab (user creation) → refresh the policy list → search for and check vla-grounding-probe-s3-access → Next → Create user.
+--> Click into the newly created user → Security credentials tab → Access keys → Create access key.
+--> Choose Application running outside AWS (or "Local code" if that's the option shown) as the use case → Next → Create access key.
+--> You'll see the Access key ID and Secret access key. Paste them into your local .env file:
+
+1. src/vla_grounding_probe/config.py
+-> set up the paths according to the folders created in the bucket
+
+2. src/vla_grounding_probe/s3_utils.py
+
+-----> quick sanity check
+# quick_test.py (temp file)
+from src.vla_grounding_probe.s3_utils import upload_json, download_json
+
+upload_json({"status": "connection test"}, "results/connection_test.json")
+print(download_json("results/connection_test.json"))
+
+----------------------------------------------------------------------------------------------------------------
+PHASE 1: SET UP TRAINING ENVIRONMENT IN COLAB
+----------------------------------------------------------------------------------------------------------------
+
+1. install dependencies
+
+
+
+
+
+
+
+
+
