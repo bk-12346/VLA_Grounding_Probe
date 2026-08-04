@@ -53,16 +53,100 @@ upload_json({"status": "connection test"}, "results/connection_test.json")
 print(download_json("results/connection_test.json"))
 
 ----------------------------------------------------------------------------------------------------------------
-PHASE 1: SET UP TRAINING ENVIRONMENT IN COLAB
+PHASE 1: ENVIRONMENT VALIDATION
 ----------------------------------------------------------------------------------------------------------------
 
-1. install dependencies
+1. create .venv
 
+2. LIBERO/robosuite + lerobot installed together, numpy conflict resolved via lerobot's own extras 
+-> get the lerobot library with LIBERO extra
+-> uv pip install --python .venv "lerobot[smolvla,gym_manipulator] @ git+https://github.com/huggingface/lerobot.git"
 
+3. SmolVLA checkpoint loads successfully on CPU
+-> scripts/test_model_load.py
+-> to check whether the model loads successfully
 
+--> HuggingFaceVLA/smolvla_libero on the Hugging Face Hub is an official SmolVLA checkpoint finetuned specifically for LIBERO. 
+-> This matters a lot: SmolVLA-base is a starting point that requires fine-tuning for a given environment, and using the base model zero-shot on LIBERO — which is what lerobot/smolvla_base would give us — would likely produce near-random, near-zero success rates across the board, which would wreck the whole study
 
+***** RUNS INTO ERROR
+*** SOLUTION: set it up in wsl
 
+-> wsl
+-> uv --version     # to make sure we have uv in wsl
+---> if not found:
+--> curl -LsSf https://astral.sh/uv/install.sh | sh
+source $HOME/.local/bin/env
+uv --version
 
+-> mkdir -p ~/projects && cd ~/projects
+-> git clone https://github.com/bk-12346>/VLA_Grounding_Probe
+-> cd VLA_Grounding_Probe
+-> uv venv --python 3.12
+-> uv pip install --python .venv boto3 python-dotenv
+-> cd ~/projects
+-> git clone https://github.com/huggingface/lerobot
+-> cd lerobot
+-> uv pip install --python ~/projects/VLA_Grounding_Probe/.venv -e ".[libero]"
+-> runs into error because missing build tools (CMake)
+-> sudo apt update
+-> sudo apt install -y cmake build-essential
+-> sudo apt install -y libgl1 libglfw3 libglew-dev patchelf    # for MuJoCo
+-> cd ~/projects/lerobot
+-> uv pip install --python ~/projects/VLA_Grounding_Probe/.venv -e ".[libero]"
+-> this works but we need to make sure we have the following
+----> numpy version <= 2.4
+----> num2words (uv add num2words)
 
+4. Get the LeRobot's own lerobot-eval CLI
+-> done above
 
+5. Run ONE LIBERO-Goal task end-to-end (sim + model + logged success/failure)
+-> cd ~/projects/VLA_Grounding_Probe
+-> export MUJOCO_GL=egl
+-> uv run --python .venv lerobot-eval --policy.path=HuggingFaceVLA/smolvla_libero --env.type=libero --env.task=libero_goal --env.task_ids=[0] --eval.n_episodes=1 --eval.batch_size=1 --policy.device=cpu
 
+5. Confirm activation/attention extraction works on that single episode (need to check what SmolVLAPolicy actually exposes internally)
+-> scripts/test_activation_extraction.py 
+
+6. Confirm frame rendering works for video capture
+7. Time one full episode on CPU, to calibrate realistic trial counts for Phase 2/3 (this now matters more than it did in the Colab plan)
+
+Phase 2 — Baseline behavioral run
+
+ Select final task subset (likely fewer than 8 given CPU speed — decide after Phase 1's timing check)
+ Use lerobot's own eval_policy/lerobot-eval where possible for the original-instruction baseline, since it already implements the sim/policy loop correctly
+ Still need custom logging wrapped around it to capture activations, not just success/failure
+ Upload logs to S3
+
+Phase 3 — Perturbation design + run
+
+ Define paraphrase/object-swap/negation variants, mirroring the multimodal RL project
+ Custom code required here (lerobot's CLI won't accept per-episode instruction overrides) — write a thin wrapper around the policy call, reusing lerobot's env setup where possible
+ Save representative videos per task (success / silent-failure / ambiguous case)
+ Upload to S3
+
+Phase 4 — Mechanistic probe
+
+ Confirm exactly what SmolVLAPolicy exposes (hidden states, attention, or whether we need a forward hook) — unverified until Phase 1's activation check
+ Compute representation-shift metric between matched original/perturbed pairs
+ Cross-tabulate against behavioral change
+
+Phase 5 — Confidence calibration
+
+ Extract action-logit confidence/entropy from existing logs
+ Correlate against success/failure
+
+Phase 6 — Consolidation
+
+ Plots, results summary, research card, repo cleanup
+Phase 7 — FastAPI + dashboard (optional/stretch)
+
+ FastAPI service reading from S3 results bucket: endpoints to query by task, perturbation type, action-changed, representation-changed
+ Simple frontend (HTML/JS or Streamlit) to browse results interactively, including embedded videos from Phase 2/3
+ Deploy lightweight (small EC2/Lambda or similar — decide based on remaining time budget)
+
+Phase 8 — Portfolio integration
+
+ Add research card to portfolio site, link repo + (if built) live dashboard
+ Decide whether it also needs presence in "Built" section given the AWS/API stack, same open question as the RL project
