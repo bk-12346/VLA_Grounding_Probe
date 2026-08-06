@@ -53,7 +53,7 @@ upload_json({"status": "connection test"}, "results/connection_test.json")
 print(download_json("results/connection_test.json"))
 
 ----------------------------------------------------------------------------------------------------------------
-PHASE 1: ENVIRONMENT VALIDATION
+PHASE 1: ENVIRONMENT VALIDATION + CHECKING THE HOOK FIRES
 ----------------------------------------------------------------------------------------------------------------
 
 1. create .venv
@@ -109,24 +109,208 @@ uv --version
 5. Confirm activation/attention extraction works on that single episode (need to check what SmolVLAPolicy actually exposes internally)
 -> scripts/test_activation_extraction.py 
 
+-> scripts/inspect_model_structure.py   #to check see the actual submodule names, so we can pick 2-3 meaningful hook points (e.g. the final hidden state feeding the action head, or a specific cross-attention layer where language and vision actually fuse) instead of blindly hooking hundreds of layers
+--> the previous script gives everything - every nested module etc 
+---> lm_with_expert: SmolVLMWithExpertModel — this is the single module where vision and language get fused, and it's almost certainly our hook point for Phase 4's language-grounding probe. 
+---> The rest (state_proj, action_in_proj/out_proj, action_time_mlp_in/out) are the action-generation side.
+---> One architectural detail worth flagging, since it changes how we think about the probe: 
+---> SmolVLA is a VLAFlowMatching model — meaning actions aren't produced by a single forward pass through a decoder head, they're generated through an iterative flow-matching/denoising process conditioned on the VLM's output. 
+---> This is a real difference from a simpler "encoder → action logits" architecture, and it actually works in our favor for the mechanistic angle: it means "does the representation shift when language changes" has a cleaner test
+---> we can hook vlm_with_expert's output once per episode (the conditioning signal), independent of however many denoising steps the action head runs afterward. 
+---> We don't need to hook the flow-matching steps themselves for the language-grounding question.
+
+-> scripts/inspect_vlm_expert.py
+--> to find the actual attention/fusion layer or output we want to hook
+
+---> 1. embed_language_tokens — almost certainly gives us clean, isolated language embeddings straight from the instruction text. 
+--> This is the most direct thing to compare original vs. perturbed instructions on 
+--> if this embedding barely shifts when the instruction meaningfully changes, that's already suggestive.
+
+---> 2. forward_cross_attn_layer — this is the actual fusion mechanism, where the lm_expert (the action-side Llama model) attends over the VLM's vision/language features. 
+--> This is the real "does language actually influence the action pathway" checkpoint 
+--> hooking this gives us attention weights we can directly inspect per instruction variant, which is a much more precise mechanistic signal than a generic hidden-state diff.
+
+-> scripts/test_language_embedding.py
+--> runs in line with what we have planned so for 
+--> One detail to handle before this becomes a usable metric: the embeddings are per-token ([1, seq_len, 960]),
+---> and your variants have different token counts (6 tokens for original/paraphrase/object_swap, 8 for negation, since "do not" adds tokens). 
+---> we can't directly cosine-compare tensors of different shapes, so we need to pool across the token dimension first 
+---> mean-pooling is the standard, simplest choice:
+---> *** fixed in probing.py
+
 6. Confirm frame rendering works for video capture
-7. Time one full episode on CPU, to calibrate realistic trial counts for Phase 2/3 (this now matters more than it did in the Colab plan)
+-> done - lerobot-eval saves this automatically, no extra code needed
 
-Phase 2 — Baseline behavioral run
+7. Time one full episode on CPU, to calibrate realistic trial counts for Phase 2/3
+-> done - takes about 34min on local machine 
 
- Select final task subset (likely fewer than 8 given CPU speed — decide after Phase 1's timing check)
- Use lerobot's own eval_policy/lerobot-eval where possible for the original-instruction baseline, since it already implements the sim/policy loop correctly
- Still need custom logging wrapped around it to capture activations, not just success/failure
- Upload logs to S3
+*** going back to Activation extraction — cross-attention because we left it previously and started exploring the structure etc.
+---> we are doing this because lerobot-eval (the CLI we've been using) doesn't know anything about our custom hooks. 
+---> When it runs an episode, it calls policy.select_action() internally, with no hook registered, because that hook only exists in our own Python code where we explicitly call register_forward_hook. 
+---> So if we just kept running more episodes through lerobot-eval as-is, we'd get videos and success/failure — but zero attention data, no matter how many episodes we run.
 
-Phase 3 — Perturbation design + run
+-> scripts/test_cross_attn_hook.py
+--> to confirm that the hook fires
+--> reults show that the hook fired, the full pipeline works end to end, and the episode completed cleanly with proper output. 
+--> results show 19,680 calls and [None, None].
 
- Define paraphrase/object-swap/negation variants, mirroring the multimodal RL project
- Custom code required here (lerobot's CLI won't accept per-episode instruction overrides) — write a thin wrapper around the policy call, reusing lerobot's env setup where possible
- Save representative videos per task (success / silent-failure / ambiguous case)
- Upload to S3
+*** Why 19,680 calls: SmolVLA is a flow-matching model 
+---> each action chunk is generated through many denoising steps, and forward_cross_attn_layer is likely called once per transformer layer per denoising step per env step within the episode. 
+---> That's expected given the architecture, not a bug — but it means we cannot log raw output from every single call; we'd drown in redundant data. 
+---> We need to either (a) hook only a specific point (e.g., the first denoising step of each action chunk), or (b) immediately reduce/aggregate each call's output into a small summary (e.g., mean attention weight toward language tokens) rather than storing everything raw.
 
-Phase 4 — Mechanistic probe
+*** Why [None, None]: our shape-extraction logic assumed the output was a tuple of tensors, 
+---> but getattr(o, "shape", None) returning None for both elements means the actual output isn't plain tensors 
+--->  could be a tuple of (None, None) literally, or something with a different structure (e.g., cache objects, or a tuple containing non-tensor items alongside tensors). 
+---> We need to actually inspect one real captured call's raw type/structure rather than assume.
+
+-> to check the total forward cross attn layer calls for one select_action, run the following directly in the terminal:
+***********************************************************************************************************
+uv run --python .venv python -c "
+import torch
+from lerobot.policies.smolvla.modeling_smolvla import SmolVLAPolicy
+from lerobot.envs.factory import make_env, make_env_pre_post_processors
+from lerobot.envs.configs import LiberoEnv
+from lerobot.policies.factory import make_pre_post_processors
+from lerobot.envs.utils import preprocess_observation
+
+policy = SmolVLAPolicy.from_pretrained('HuggingFaceVLA/smolvla_libero')
+policy.eval()
+
+vlm_expert = policy.model.vlm_with_expert
+original_fn = vlm_expert.forward_cross_attn_layer
+captured = []
+
+def patched_fn(*args, **kwargs):
+    output = original_fn(*args, **kwargs)
+    if len(captured) == 0:
+        print('RAW OUTPUT TYPE:', type(output))
+        if isinstance(output, tuple):
+            for i, o in enumerate(output):
+                print(f'  element {i}: type={type(o)}, value_preview={str(o)[:200]}')
+    captured.append(output)
+    return output
+
+vlm_expert.forward_cross_attn_layer = patched_fn
+
+env_cfg = LiberoEnv(task='libero_goal', task_ids=[0])
+envs = make_env(env_cfg, n_envs=1, use_async_envs=False)
+env = envs['libero_goal'][0]
+
+device = 'cpu'
+preprocessor, postprocessor = make_pre_post_processors(
+    policy.config, 'HuggingFaceVLA/smolvla_libero',
+    preprocessor_overrides={'device_processor': {'device': device}},
+)
+env_preprocessor, env_postprocessor = make_env_pre_post_processors(env_cfg=env_cfg, policy_cfg=policy.config)
+
+observation, info = env.reset()
+observation = preprocess_observation(observation)
+try:
+    observation['task'] = list(env.call('task_description'))
+except (AttributeError, NotImplementedError):
+    observation['task'] = list(env.call('task'))
+
+observation = env_preprocessor(observation)
+observation = preprocessor(observation)
+
+with torch.inference_mode():
+    action = policy.select_action(observation)
+
+print('Done. Total forward_cross_attn_layer calls for ONE select_action:', len(captured))
+"
+*************************************************************************************************
+
+*** OUTPUT ***
+RAW OUTPUT TYPE: <class 'tuple'>
+  element 0: type=<class 'list'>, value_preview=[tensor([[[-0.0436,  0.0269,  0.0362,  ..., -0.0442, -0.1203,  0.2180],
+         [-0.0344,  0.0298,  0.0606,  ..., -0.0446, -0.1168,  0.1985],
+         [-0.0399,  0.0249,  0.0402,  ..., -0.0425, -0.11
+  element 1: type=<class 'transformers.cache_utils.DynamicCache'>, value_preview=DynamicCache(layers=[DynamicLayer, DynamicLayer, DynamicLayer, DynamicLayer, DynamicLayer, DynamicLayer, DynamicLayer, DynamicLayer, DynamicLayer, DynamicLayer, DynamicLayer, DynamicLayer, DynamicLaye
+Done. Total forward_cross_attn_layer calls for ONE select_action: 160
+***********************************************************************************************
+
+*** What the structure tells us:
+- element 0: a list of hidden-state tensors — this is the actual language/vision-conditioned representation we want
+- element 1: a DynamicCache — an internal KV-cache for the transformer's autoregressive-style generation, not meaningful for our probe, we can ignore it entirely
+- 160 calls for one select_action: makes sense architecturally — SmolVLA's flow-matching action head runs several denoising steps to produce an action chunk, and forward_cross_attn_layer fires once per transformer layer, per denoising step. That's real computation, not a bug, but it means raw capture-everything is the wrong strategy for logging.
+
+********************************************************************************************************
+Phase 2 — BASELINE BEHAVIOURAL RUN
+********************************************************************************************************
+
+1. Select final task subset
+-> 7 tasks (LIBERO-Goal has 10 total, using first 7)
+-> 4 variants each (original, paraphrase, object-swap, negation)
+-> 1 trial per combination = 28 episodes 
+
+*** first we need to check the instructions that are available
+uv run --python .venv python -c "
+from libero.libero import benchmark
+
+benchmark_dict = benchmark.get_benchmark_dict()
+task_suite = benchmark_dict['libero_goal']()
+
+for i in range(8):
+    task = task_suite.get_task(i)
+    print(f'Task {i}: {task.language}')
+"
+***** OUTPUT *****
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Task 0: open the middle drawer of the cabinet
+Task 1: put the bowl on the stove
+Task 2: put the wine bottle on top of the cabinet
+Task 3: open the top drawer and put the bowl inside
+Task 4: put the bowl on top of the cabinet
+Task 5: push the plate to the front of the stove
+Task 6: put the cream cheese in the bowl
+
+2. Use lerobot's own eval_policy/lerobot-eval where possible for the original-instruction baseline, since it already implements the sim/policy loop correctly
+
+3. Still need custom logging wrapped around it to capture activations, not just success/failure
+-> Reuse lerobot-eval CLI directly for this — no custom code needed, already proven
+
+4. Upload logs to S3
+
+**********************************************************************************************************
+Phase 3 — PERTURBATION DESIGN AND RUN
+**********************************************************************************************************
+
+1. Define paraphrase/object-swap/negation variants
+-> update src/vla_grounding_probe/config.py with the tasks and instructions
+
+-> src/vla_grounding_probe/episode_runner.py
+-->create the policy runner script 
+
+-> test it with one episode
+uv run --python .venv python -c "
+from src.vla_grounding_probe.episode_runner import PolicyBundle, run_episode
+
+bundle = PolicyBundle()
+result = run_episode(bundle, task_id=0, variant='original', instruction='open the middle drawer of the cabinet', seed=42)
+print(result)
+"
+--> the results have been added in episode_runnner.py
+
+-> scripts/run_full_study.py
+--> to run all 28 episodes together + log to S3 bucket
+--> sanity check using:
+uv run --python .venv python -c "from vla_grounding_probe.config import TASK_IDS, TASK_INSTRUCTIONS, PERTURBATION_TYPES; print(TASK_IDS); print(PERTURBATION_TYPES)"
+
+--> once the correct goal types + variant names confirmed, run the full script using:
+nohup uv run --python .venv python scripts/run_full_study.py > study_log.txt 2>&1 &
+
+--> to tracj=k progress during run:
+tail -f study_log.txt
+
+2. Save representative videos per task (success / silent-failure / ambiguous case)
+-> automatically done
+
+3. Upload to S3 - done with the run_full_study script 
+
+**********************************************************************************************
+Phase 4 — MECHANISTIC PROBE 
+**********************************************************************************************
 
  Confirm exactly what SmolVLAPolicy exposes (hidden states, attention, or whether we need a forward hook) — unverified until Phase 1's activation check
  Compute representation-shift metric between matched original/perturbed pairs

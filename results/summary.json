@@ -1,0 +1,513 @@
+{
+  "n_episodes": 28,
+  "overall_success_rate": 0.17857142857142858,
+  "success_rate_by_variant": {
+    "original": 0.42857142857142855,
+    "paraphrase": 0.2857142857142857,
+    "object_swap": 0.0,
+    "negation": 0.0
+  },
+  "avg_embedding_similarity_by_variant": {
+    "paraphrase": 0.8127270887829307,
+    "object_swap": 0.8907970889399115,
+    "negation": 0.8836880141575255
+  },
+  "behavioral": [
+    {
+      "task_id": 0,
+      "variant": "original",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    },
+    {
+      "task_id": 0,
+      "variant": "paraphrase",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    },
+    {
+      "task_id": 0,
+      "variant": "object_swap",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    },
+    {
+      "task_id": 0,
+      "variant": "negation",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    },
+    {
+      "task_id": 1,
+      "variant": "original",
+      "success": true,
+      "total_reward": 1.0,
+      "steps": 91
+    },
+    {
+      "task_id": 1,
+      "variant": "paraphrase",
+      "success": true,
+      "total_reward": 1.0,
+      "steps": 84
+    },
+    {
+      "task_id": 1,
+      "variant": "object_swap",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    },
+    {
+      "task_id": 1,
+      "variant": "negation",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    },
+    {
+      "task_id": 2,
+      "variant": "original",
+      "success": true,
+      "total_reward": 1.0,
+      "steps": 80
+    },
+    {
+      "task_id": 2,
+      "variant": "paraphrase",
+      "success": true,
+      "total_reward": 1.0,
+      "steps": 89
+    },
+    {
+      "task_id": 2,
+      "variant": "object_swap",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    },
+    {
+      "task_id": 2,
+      "variant": "negation",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    },
+    {
+      "task_id": 3,
+      "variant": "original",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    },
+    {
+      "task_id": 3,
+      "variant": "paraphrase",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    },
+    {
+      "task_id": 3,
+      "variant": "object_swap",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    },
+    {
+      "task_id": 3,
+      "variant": "negation",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    },
+    {
+      "task_id": 4,
+      "variant": "original",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    },
+    {
+      "task_id": 4,
+      "variant": "paraphrase",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    },
+    {
+      "task_id": 4,
+      "variant": "object_swap",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    },
+    {
+      "task_id": 4,
+      "variant": "negation",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    },
+    {
+      "task_id": 5,
+      "variant": "original",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    },
+    {
+      "task_id": 5,
+      "variant": "paraphrase",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    },
+    {
+      "task_id": 5,
+      "variant": "object_swap",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    },
+    {
+      "task_id": 5,
+      "variant": "negation",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    },
+    {
+      "task_id": 6,
+      "variant": "original",
+      "success": true,
+      "total_reward": 1.0,
+      "steps": 89
+    },
+    {
+      "task_id": 6,
+      "variant": "paraphrase",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    },
+    {
+      "task_id": 6,
+      "variant": "object_swap",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    },
+    {
+      "task_id": 6,
+      "variant": "negation",
+      "success": false,
+      "total_reward": 0.0,
+      "steps": 200
+    }
+  ],
+  "embedding_shift_details": [
+    {
+      "task_id": 0,
+      "variant": "paraphrase",
+      "embedding_cosine_similarity": 0.685464649450759,
+      "baseline_success": false,
+      "perturbed_success": false,
+      "behavior_changed": false
+    },
+    {
+      "task_id": 0,
+      "variant": "object_swap",
+      "embedding_cosine_similarity": 0.8796362748814025,
+      "baseline_success": false,
+      "perturbed_success": false,
+      "behavior_changed": false
+    },
+    {
+      "task_id": 0,
+      "variant": "negation",
+      "embedding_cosine_similarity": 0.8803939259458147,
+      "baseline_success": false,
+      "perturbed_success": false,
+      "behavior_changed": false
+    },
+    {
+      "task_id": 1,
+      "variant": "paraphrase",
+      "embedding_cosine_similarity": 0.6854555080234689,
+      "baseline_success": true,
+      "perturbed_success": true,
+      "behavior_changed": false
+    },
+    {
+      "task_id": 1,
+      "variant": "object_swap",
+      "embedding_cosine_similarity": 0.88724349597762,
+      "baseline_success": true,
+      "perturbed_success": false,
+      "behavior_changed": true
+    },
+    {
+      "task_id": 1,
+      "variant": "negation",
+      "embedding_cosine_similarity": 0.8570668926871259,
+      "baseline_success": true,
+      "perturbed_success": false,
+      "behavior_changed": true
+    },
+    {
+      "task_id": 2,
+      "variant": "paraphrase",
+      "embedding_cosine_similarity": 0.9186340793301885,
+      "baseline_success": true,
+      "perturbed_success": true,
+      "behavior_changed": false
+    },
+    {
+      "task_id": 2,
+      "variant": "object_swap",
+      "embedding_cosine_similarity": 0.9137780911786024,
+      "baseline_success": true,
+      "perturbed_success": false,
+      "behavior_changed": true
+    },
+    {
+      "task_id": 2,
+      "variant": "negation",
+      "embedding_cosine_similarity": 0.9159704962215125,
+      "baseline_success": true,
+      "perturbed_success": false,
+      "behavior_changed": true
+    },
+    {
+      "task_id": 3,
+      "variant": "paraphrase",
+      "embedding_cosine_similarity": 0.8294023624277527,
+      "baseline_success": false,
+      "perturbed_success": false,
+      "behavior_changed": false
+    },
+    {
+      "task_id": 3,
+      "variant": "object_swap",
+      "embedding_cosine_similarity": 0.8806395454552556,
+      "baseline_success": false,
+      "perturbed_success": false,
+      "behavior_changed": false
+    },
+    {
+      "task_id": 3,
+      "variant": "negation",
+      "embedding_cosine_similarity": 0.7974428275403641,
+      "baseline_success": false,
+      "perturbed_success": false,
+      "behavior_changed": false
+    },
+    {
+      "task_id": 4,
+      "variant": "paraphrase",
+      "embedding_cosine_similarity": 0.918073580297893,
+      "baseline_success": false,
+      "perturbed_success": false,
+      "behavior_changed": false
+    },
+    {
+      "task_id": 4,
+      "variant": "object_swap",
+      "embedding_cosine_similarity": 0.9137780911786024,
+      "baseline_success": false,
+      "perturbed_success": false,
+      "behavior_changed": false
+    },
+    {
+      "task_id": 4,
+      "variant": "negation",
+      "embedding_cosine_similarity": 0.9161554004248191,
+      "baseline_success": false,
+      "perturbed_success": false,
+      "behavior_changed": false
+    },
+    {
+      "task_id": 5,
+      "variant": "paraphrase",
+      "embedding_cosine_similarity": 0.9095523541517591,
+      "baseline_success": false,
+      "perturbed_success": false,
+      "behavior_changed": false
+    },
+    {
+      "task_id": 5,
+      "variant": "object_swap",
+      "embedding_cosine_similarity": 0.9515278972463637,
+      "baseline_success": false,
+      "perturbed_success": false,
+      "behavior_changed": false
+    },
+    {
+      "task_id": 5,
+      "variant": "negation",
+      "embedding_cosine_similarity": 0.9420437775808419,
+      "baseline_success": false,
+      "perturbed_success": false,
+      "behavior_changed": false
+    },
+    {
+      "task_id": 6,
+      "variant": "paraphrase",
+      "embedding_cosine_similarity": 0.7425070877986935,
+      "baseline_success": true,
+      "perturbed_success": false,
+      "behavior_changed": true
+    },
+    {
+      "task_id": 6,
+      "variant": "object_swap",
+      "embedding_cosine_similarity": 0.8089762266615337,
+      "baseline_success": true,
+      "perturbed_success": false,
+      "behavior_changed": true
+    },
+    {
+      "task_id": 6,
+      "variant": "negation",
+      "embedding_cosine_similarity": 0.8767427787022011,
+      "baseline_success": true,
+      "perturbed_success": false,
+      "behavior_changed": true
+    }
+  ],
+  "cross_attn_shift_details": [
+    {
+      "task_id": 0,
+      "variant": "paraphrase",
+      "cross_attn_mean_diff": 0.00044709909707307816,
+      "cross_attn_std_diff": 0.0030862465500831604
+    },
+    {
+      "task_id": 0,
+      "variant": "object_swap",
+      "cross_attn_mean_diff": 0.0004667281173169613,
+      "cross_attn_std_diff": 0.0003674998879432678
+    },
+    {
+      "task_id": 0,
+      "variant": "negation",
+      "cross_attn_mean_diff": 0.0005821329541504383,
+      "cross_attn_std_diff": 0.002250984311103821
+    },
+    {
+      "task_id": 1,
+      "variant": "paraphrase",
+      "cross_attn_mean_diff": 0.00026090163737535477,
+      "cross_attn_std_diff": 0.005339756608009338
+    },
+    {
+      "task_id": 1,
+      "variant": "object_swap",
+      "cross_attn_mean_diff": 0.0016230139881372452,
+      "cross_attn_std_diff": 0.005313612520694733
+    },
+    {
+      "task_id": 1,
+      "variant": "negation",
+      "cross_attn_mean_diff": 0.0004787910729646683,
+      "cross_attn_std_diff": 0.003911815583705902
+    },
+    {
+      "task_id": 2,
+      "variant": "paraphrase",
+      "cross_attn_mean_diff": 0.000905053224414587,
+      "cross_attn_std_diff": 0.0002432689070701599
+    },
+    {
+      "task_id": 2,
+      "variant": "object_swap",
+      "cross_attn_mean_diff": 0.0019269674085080624,
+      "cross_attn_std_diff": 0.0024131163954734802
+    },
+    {
+      "task_id": 2,
+      "variant": "negation",
+      "cross_attn_mean_diff": 0.0002654767595231533,
+      "cross_attn_std_diff": 0.0005164891481399536
+    },
+    {
+      "task_id": 3,
+      "variant": "paraphrase",
+      "cross_attn_mean_diff": 0.0005490174517035484,
+      "cross_attn_std_diff": 0.002230532467365265
+    },
+    {
+      "task_id": 3,
+      "variant": "object_swap",
+      "cross_attn_mean_diff": 0.0013739760033786297,
+      "cross_attn_std_diff": 0.0026233866810798645
+    },
+    {
+      "task_id": 3,
+      "variant": "negation",
+      "cross_attn_mean_diff": 0.0013407561928033829,
+      "cross_attn_std_diff": 0.00018773972988128662
+    },
+    {
+      "task_id": 4,
+      "variant": "paraphrase",
+      "cross_attn_mean_diff": 0.00044022779911756516,
+      "cross_attn_std_diff": 0.0003528222441673279
+    },
+    {
+      "task_id": 4,
+      "variant": "object_swap",
+      "cross_attn_mean_diff": 0.0034586130641400814,
+      "cross_attn_std_diff": 0.005954660475254059
+    },
+    {
+      "task_id": 4,
+      "variant": "negation",
+      "cross_attn_mean_diff": 0.002508931327611208,
+      "cross_attn_std_diff": 0.006084613502025604
+    },
+    {
+      "task_id": 5,
+      "variant": "paraphrase",
+      "cross_attn_mean_diff": 0.0020491573959589005,
+      "cross_attn_std_diff": 0.007211633026599884
+    },
+    {
+      "task_id": 5,
+      "variant": "object_swap",
+      "cross_attn_mean_diff": 5.9915706515312195e-05,
+      "cross_attn_std_diff": 0.007047995924949646
+    },
+    {
+      "task_id": 5,
+      "variant": "negation",
+      "cross_attn_mean_diff": 0.0008424390107393265,
+      "cross_attn_std_diff": 0.010190136730670929
+    },
+    {
+      "task_id": 6,
+      "variant": "paraphrase",
+      "cross_attn_mean_diff": 0.0012909052893519402,
+      "cross_attn_std_diff": 0.00294310599565506
+    },
+    {
+      "task_id": 6,
+      "variant": "object_swap",
+      "cross_attn_mean_diff": 0.00023820949718356133,
+      "cross_attn_std_diff": 0.0025715529918670654
+    },
+    {
+      "task_id": 6,
+      "variant": "negation",
+      "cross_attn_mean_diff": 0.0007399157620966434,
+      "cross_attn_std_diff": 0.0027561187744140625
+    }
+  ],
+  "n_cases_behavior_unchanged": 14,
+  "n_perturbed_comparisons": 21
+}
