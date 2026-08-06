@@ -306,24 +306,61 @@ tail -f study_log.txt
 2. Save representative videos per task (success / silent-failure / ambiguous case)
 -> automatically done
 
-3. Upload to S3 - done with the run_full_study script 
+3. Upload to S3 - done with the run_full_study script
 
 **********************************************************************************************
 Phase 4 — MECHANISTIC PROBE 
 **********************************************************************************************
 
- Confirm exactly what SmolVLAPolicy exposes (hidden states, attention, or whether we need a forward hook) — unverified until Phase 1's activation check
- Compute representation-shift metric between matched original/perturbed pairs
- Cross-tabulate against behavioral change
+-> Confirm exactly what SmolVLAPolicy exposes (hidden states, attention, or whether we need a forward hook)
+-> Compute representation-shift metric between matched original/perturbed pairs
+-> Cross-tabulate against behavioral change
 
-Phase 5 — Confidence calibration
+1. src/vla_grounding_probe/probing.py
+2. analysis/build_summary.py
 
- Extract action-logit confidence/entropy from existing logs
- Correlate against success/failure
+************************************************************************************************
+PHASE 5 - CONFIDENCE CALIBERATION 
+************************************************************************************************
 
-Phase 6 — Consolidation
+-> Extract action-logit confidence/entropy from existing logs
+-> Correlate against success/failure
 
- Plots, results summary, research card, repo cleanup
+--> grep -n "_get_action_chunk\|def select_action\|def sample_actions\|def denoise" /root/projects/lerobot/src/lerobot/policies/smolvla/modeling_smolvla.py
+-----> OUTPUT:
+195:    def _get_action_chunk(
+240:        actions = self._get_action_chunk(batch, noise, **kwargs)
+244:    def select_action(
+263:            actions = self._get_action_chunk(batch, noise)
+726:    def sample_actions(
+775:    def denoise_step(
+
+--> now we check the actual signatures and bodies for the ones that matter most — _get_action_chunk (to confirm the noise parameter we can control) and sample_actions/select_action (to see how noise flows through):
+sed -n '195,270p' /root/projects/lerobot/src/lerobot/policies/smolvla/modeling_smolvla.py
+
+---> SmolVLA generates actions via flow matching, an iterative denoising process starting from random noise, not a single forward pass with clean output probabilities.
+---> That means there's no built-in "confidence score" to just read off. 
+---> The standard proxy used in flow-matching/diffusion-policy literature is run the same observation through multiple times with different noise seeds, then measure the variance across the resulting action chunks
+---> low variance (the model converges to similar actions regardless of starting noise) = high confidence; high variance = low confidence.
+
+-> confidence_probe.py
+---> noise defaults to None (generated internally each call), and predict_action_chunk (unlike select_action) calls _get_action_chunk fresh every time without any queue/caching side effects. 
+---> So we can just call predict_action_chunk multiple times on the same observation with noise=None and get genuinely different stochastic samples each time
+---> no need to manually construct noise tensors.
+
+-> analysis/caliberation_check.py
+---> variance does NOT predict failure — if anything, it's inverted. 
+---> Succeeded tasks had higher mean variance (0.104) than failed tasks (0.084). 
+---> If action-variance were a meaningful confidence signal, you'd expect the opposite — low variance (more converged, "confident") predicting success, high variance ("uncertain") predicting failure.
+---> Instead we see roughly the reverse.
+
+****************************************************************************************************
+PHASE 6 - CONSOLIDATION
+****************************************************************************************************
+
+-> Plots, results summary, research card, repo cleanup
+
+***************************************************************************************************
 Phase 7 — FastAPI + dashboard (optional/stretch)
 
  FastAPI service reading from S3 results bucket: endpoints to query by task, perturbation type, action-changed, representation-changed

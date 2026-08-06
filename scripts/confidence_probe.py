@@ -77,3 +77,59 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+# ***** OUTPUT *****
+
+# Creating LIBERO envs | suites=['libero_goal'] | n_envs(per task)=1 | init_states=True
+# Restricting to task_ids=[0]
+# [info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+# Built vec env | suite=libero_goal | task_id=0 | n_envs=1
+# Local assets not found. Downloading from HuggingFace Hub...
+# Assets already downloaded at /root/.cache/libero/assets
+#   action variance: 0.117783
+# Task 1: probing confidence (5 noise samples)...
+# Creating LIBERO envs | suites=['libero_goal'] | n_envs(per task)=1 | init_states=True
+# Restricting to task_ids=[1]
+# [info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+# Built vec env | suite=libero_goal | task_id=1 | n_envs=1
+#   action variance: 0.081450
+# Task 2: probing confidence (5 noise samples)...
+# Creating LIBERO envs | suites=['libero_goal'] | n_envs(per task)=1 | init_states=True
+# Restricting to task_ids=[2]
+# [info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+# Built vec env | suite=libero_goal | task_id=2 | n_envs=1
+#   action variance: 0.142493
+# Task 3: probing confidence (5 noise samples)...
+# Creating LIBERO envs | suites=['libero_goal'] | n_envs(per task)=1 | init_states=True
+# Restricting to task_ids=[3]
+# [info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+# Built vec env | suite=libero_goal | task_id=3 | n_envs=1
+#   action variance: 0.051603
+# Task 4: probing confidence (5 noise samples)...
+# Creating LIBERO envs | suites=['libero_goal'] | n_envs(per task)=1 | init_states=True
+# Restricting to task_ids=[4]
+# [info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+# Built vec env | suite=libero_goal | task_id=4 | n_envs=1
+#   action variance: 0.102258
+# Task 5: probing confidence (5 noise samples)...
+# Creating LIBERO envs | suites=['libero_goal'] | n_envs(per task)=1 | init_states=True
+# Restricting to task_ids=[5]
+# [info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+# Built vec env | suite=libero_goal | task_id=5 | n_envs=1
+#   action variance: 0.062877
+# Task 6: probing confidence (5 noise samples)...
+# Creating LIBERO envs | suites=['libero_goal'] | n_envs(per task)=1 | init_states=True
+# Restricting to task_ids=[6]
+# [info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+# Built vec env | suite=libero_goal | task_id=6 | n_envs=1
+#   action variance: 0.087856
+
+# --- Summary ---
+# Task 0: variance=0.117783
+# Task 1: variance=0.081450
+# Task 2: variance=0.142493
+# Task 3: variance=0.051603
+# Task 4: variance=0.102258
+# Task 5: variance=0.062877
+# Task 6: variance=0.087856
