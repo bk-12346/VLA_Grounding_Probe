@@ -8,7 +8,7 @@ This project probes **SmolVLA** (Shukor et al., 2025) on **LIBERO-Goal** (Liu et
 representation-level analysis (language embeddings, cross-attention) — not just success
 rate, but whether the model's internal state actually shifts when the instruction changes.
 
-Full write-up: [`docs/research_card.md`](docs/research_card.md)
+Full write-up: [`research_card.md`](docs/research_card.md)
 
 ## Key Finding
 
@@ -21,7 +21,7 @@ probe (action-variance under flow-matching noise resampling) found no reliable r
 between the model's own uncertainty and actual task success — directly cross-validating a
 similar finding from an earlier project on a different architecture.
 
-See the [research card](docs/research_card.md) for full methodology, caveats, and citations.
+See the [research card](research_card.md) for full methodology, caveats, and citations.
 
 ## Setup
 
