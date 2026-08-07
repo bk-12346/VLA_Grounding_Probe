@@ -1,4 +1,4 @@
-# vla-grounding-probe
+# VLA-Grounding-Probe
 
 Does a pretrained vision-language-action (VLA) model actually use the language
 instruction it's given, or does it silently fall back on vision-driven shortcuts?
@@ -7,8 +7,6 @@ This project probes **SmolVLA** (Shukor et al., 2025) on **LIBERO-Goal** (Liu et
 2023) using both behavioral perturbation (paraphrase, object-swap, negation) and
 representation-level analysis (language embeddings, cross-attention) — not just success
 rate, but whether the model's internal state actually shifts when the instruction changes.
-
-Full write-up: [`research_card.md`](docs/research_card.md)
 
 ## Key Finding
 
