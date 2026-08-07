@@ -360,14 +360,5 @@ PHASE 6 - CONSOLIDATION
 
 -> Plots, results summary, research card, repo cleanup
 
-***************************************************************************************************
-Phase 7 — FastAPI + dashboard (optional/stretch)
-
- FastAPI service reading from S3 results bucket: endpoints to query by task, perturbation type, action-changed, representation-changed
- Simple frontend (HTML/JS or Streamlit) to browse results interactively, including embedded videos from Phase 2/3
- Deploy lightweight (small EC2/Lambda or similar — decide based on remaining time budget)
-
-Phase 8 — Portfolio integration
-
- Add research card to portfolio site, link repo + (if built) live dashboard
- Decide whether it also needs presence in "Built" section given the AWS/API stack, same open question as the RL project
+--> uv add matplotlib
+--> analysis/generate_plots.py 
